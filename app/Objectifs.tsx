@@ -78,6 +78,9 @@ export default function Objectifs() {
           .ob-bloc h3 { font-size: clamp(1.3rem, min(2vw, 3.6svh), 1.8rem); margin-bottom: 20px; }
           .ob-bloc li { font-size: clamp(.95rem, min(1.1vw, 2.1svh), 1.1rem); margin-bottom: 14px; }
         }
+          @media (max-width: 767px) {
+  .ob-wrap { padding-top: clamp(96px, 16svh, 128px); }
+}
       `}</style>
 
       <div className="ob-wrap">

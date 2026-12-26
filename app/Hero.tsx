@@ -50,6 +50,7 @@ export default function Hero() {
 
           const tl = gsap.timeline({
             scrollTrigger: {
+              id: "hero",
               trigger: section.parentElement,
               start: "top top",
               end: "bottom bottom",
@@ -107,6 +108,7 @@ export default function Hero() {
             tl.fromTo(elements, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, stagger: 0.2, duration: 1 })
               .fromTo(chapitres[i], { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2 }, "<")
               .fromTo(barres[i], { scaleX: 0 }, { scaleX: 1, duration: 3, ease: "none" }, "<");
+            if (i === 0) tl.addLabel("objectifs");
             if (i < blocs.length - 1) tl.to(elements, { autoAlpha: 0, y: -40, stagger: 0.08, duration: 0.6 });
           });
         }
@@ -155,6 +157,11 @@ export default function Hero() {
           @media (prefers-reduced-motion: reduce) {
             .piste-hero { height: auto; }
             .piste-hero > section { position: relative !important; }
+          }
+
+          @media (prefers-reduced-motion: no-preference) {
+            .mot { opacity: .2; }
+            .cta { opacity: 0; visibility: hidden; }
           }
         `}</style>
 

@@ -144,6 +144,10 @@ export default function Footer() {
 
             .piste-pied { height: 360lvh; }
             @media (prefers-reduced-motion: reduce) { .piste-pied { height: auto; } }
+            @media (max-width: 767px) {
+  .pied-bas { flex-direction: column !important; flex-wrap: nowrap !important; align-items: flex-start !important; }
+  .pied-liens { align-items: flex-start !important; }
+}
           `}</style>
 
           <div style={{ maxWidth: 360 }}>
