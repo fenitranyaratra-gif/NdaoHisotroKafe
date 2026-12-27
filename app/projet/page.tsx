@@ -16,8 +16,9 @@ const photo = (nom: string) => `#2a2a2a url(/projet/${nom}.jpg) center / cover n
 // Décalage horizontal, vertical et inclinaison de chaque polaroid
 const POLAROIDS = [["-18%", "-6%", "-9deg"], ["16%", "-2%", "7deg"], ["-10%", "6%", "4deg"], ["12%", "7%", "-6deg"], ["0%", "0%", "2deg"]];
 
-// Contour intérieur de bulle.png, en fraction du carré .orbite
-const FORME = [[0.258, 0.452], [0.746, 0.292], [0.712, 0.558], [0.624, 0.592], [0.556, 0.72], [0.544, 0.63], [0.32, 0.692]];
+// Remplace TON_CLOUD et TA_VIDEO par les tiens
+const VIDEO = "https://res.cloudinary.com/nsub916s/video/upload/v1798395122/f94bd5a5274d4e1199662b5dac5ec9ad.mov";
+const POSTER = "https://res.cloudinary.com/nsub916s/image/upload/v1798395169/hero.jpg";
 
 const INTRO = "\"Ndao Hisotro Kafé\" est plus qu'une simple session de partage, c'est une invitation à tisser des liens durables au sein d'une communauté créative et passionnée.";
 const ESPOIR = "Nous espérons que cette rencontre sera le point de départ de nombreuses collaborations fructueuses et d'une source inépuisable d'inspiration pour chacun.";
@@ -37,38 +38,24 @@ export default function Projet() {
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // 1. La bulle flotte, puis le défilement ouvre la photo depuis son centre
+        // 1. La photo s'ouvre comme une fenêtre depuis son cadre arrondi
         gsap.from(".titre span span", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12 });
         gsap.from(".sous-titre", { opacity: 0, y: 20, duration: 0.8, delay: 0.5 });
-        gsap.from(".centre", { scale: 0, rotate: -30, duration: 1.4, delay: 0.4, ease: "elastic.out(1, 0.6)" });
         gsap.utils.toArray<HTMLElement>(".mini").forEach((el, i) => {
           gsap.to(el, { y: i % 2 ? 18 : -18, rotate: i % 2 ? -10 : 10, duration: 2 + i * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
         });
 
-        // La bulle grossit et la photo reste découpée exactement à sa forme
-        const $ = (sel: string) => root.current!.querySelector<HTMLElement>(sel)!;
-        const hero = $(".hero"), scene = $(".scene"), bulle = $(".orbite"), image = $(".photo");
-        const zoom = { p: 0 };
-        const dessiner = () => {
-          const L = bulle.offsetWidth;
-          const x = scene.offsetLeft + bulle.offsetLeft, y = scene.offsetTop + bulle.offsetTop;
-          const fin = (1.2 * Math.hypot(hero.offsetWidth, hero.offsetHeight)) / (L * 0.14);
-          const k = 1 + (fin - 1) * zoom.p;
-          const points = FORME.map(([px, py]) =>
-            `${x + L * (0.48 + (px - 0.48) * k)}px ${y + L * (0.48 + (py - 0.48) * k)}px`);
-          image.style.clipPath = `polygon(${points.join(",")})`;
-          gsap.set(bulle, { scale: k, transformOrigin: "48% 48%" });
-        };
-        dessiner();
+        const entete = root.current!.querySelector<HTMLElement>(".entete")!;
+        const haut = () => entete.offsetTop + entete.offsetHeight + 32;
+        const cote = () => Math.max(16, window.innerWidth * 0.12);
 
-        gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=160%", pin: true, scrub: 0.8, onRefresh: dessiner } })
-          .to(".entete", { yPercent: -40, autoAlpha: 0, duration: 0.3 }, 0)
-          .to(".mini", { autoAlpha: 0, duration: 0.3 }, 0)
-          .fromTo(".photo", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.05)
-          .to(".orbite", { autoAlpha: 0, duration: 0.35 }, 0.5)
-          .to(zoom, { p: 1, duration: 1, ease: "power3.in", onUpdate: dessiner }, 0.1)
-          .fromTo(".photo img", { scale: 1.25 }, { scale: 1, duration: 1 }, 0.1)
-          .to({}, { duration: 0.2 });
+        gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=100%", pin: true, scrub: 0.8, invalidateOnRefresh: true } })
+          .fromTo(".photo",
+            { clipPath: () => `inset(${haut()}px ${cote()}px 32px ${cote()}px round 24px)` },
+            { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 1, ease: "power2.inOut" }, 0)
+          .fromTo(".photo img", { scale: 1.2 }, { scale: 1, duration: 1 }, 0)
+          .to(".photo video", { autoAlpha: 0, duration: 0.35 }, 0.05)
+          .to({}, { duration: 0.3 });
 
         // 2. Les mots s'allument un à un
         gsap.utils.toArray<HTMLElement>(".lecture").forEach((p) => {
@@ -135,6 +122,11 @@ export default function Projet() {
           .signature { grid-template-columns: 1fr; text-align: center; }
           .portrait { width: min(100%, 340px); margin: 0 auto; }
         }
+        @media (prefers-reduced-motion: no-preference) {
+          .photo { visibility: visible; clip-path: inset(52% 12% 32px 12% round 24px); }
+        }
+        .photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        @media (prefers-reduced-motion: reduce) { .photo video { display: none; } }
       `}</style>
 
       <section className="hero">
@@ -145,14 +137,9 @@ export default function Projet() {
           </h1>
           <p className="sous-titre">Alors, le projet ?</p>
         </div>
-        <div className="scene" aria-hidden="true">
-          {[1, 2, 3, 4].map((n) => <img key={n} className={`mini m${n}`} src="/bulle.png" alt="" />)}
-          <div className="orbite">
-            <img className="centre" src="/bulle.png" alt="" />
-          </div>
-        </div>
         <div className="photo">
           <img src="/projet/hero.jpg" alt="Rencontre Ndao Hisotro Kafé" />
+          <video src={VIDEO} poster={POSTER} autoPlay muted loop playsInline aria-hidden="true" />
         </div>
       </section>
 

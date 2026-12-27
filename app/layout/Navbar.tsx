@@ -34,18 +34,15 @@ export default function Navbar() {
   const [ouvert, setOuvert] = useState(false);
   const pathname = usePathname();
 
-  // quand on arrive d'une autre page avec /#objectifs ou /#contact
   useEffect(() => {
   if (pathname !== "/") return;
 
-  // pas de hash : on repart toujours du haut
   if (!window.location.hash) {
     ScrollTrigger.clearScrollMemory("manual");
     window.scrollTo(0, 0);
     return;
   }
 
-  // on arrive avec /#objectifs ou /#contact
   const t = setTimeout(() => allerVers(window.location.hash.slice(1)), 300);
   return () => clearTimeout(t);
 }, [pathname]);
@@ -53,7 +50,6 @@ export default function Navbar() {
   const cliquer = (e: MouseEvent, id: string) => {
     setOuvert(false);
     ScrollTrigger.clearScrollMemory("manual");
-    // Home et les autres pages : chargement normal du navigateur
     if (id === "accueil" || pathname !== "/") return;
     e.preventDefault();
     window.history.replaceState(null, "", "/");
