@@ -20,6 +20,22 @@ const POLAROIDS = [["-18%", "-6%", "-9deg"], ["16%", "-2%", "7deg"], ["-10%", "6
 const VIDEO = "https://res.cloudinary.com/nsub916s/video/upload/v1798395122/f94bd5a5274d4e1199662b5dac5ec9ad.mov";
 const POSTER = "https://res.cloudinary.com/nsub916s/image/upload/v1798395169/hero.jpg";
 
+// Remplace par les vraies adresses de Mialy
+const RESEAUX = [
+  { nom: "LinkedIn", lien: "https://www.linkedin.com/in/mialy-razafintsalama/",
+    icone: <path fill="currentColor" d="M4 9h4v11H4zM6 3.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM10.5 9h3.8v1.6c.6-1 1.9-1.9 3.6-1.9 3 0 3.6 2 3.6 4.6V20h-4v-6c0-1.3-.2-2.3-1.6-2.3s-1.7 1-1.7 2.4V20h-3.7z" /> },
+  { nom: "Instagram", lien: "https://www.instagram.com/mialee_r/",
+    icone: (
+      <g fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <path d="M17.5 6.5h.01" strokeLinecap="round" />
+      </g>
+    ) },
+  { nom: "Facebook", lien: "https://www.facebook.com/41ntm3",
+    icone: <path fill="currentColor" d="M14 8.5V7c0-.8.3-1.2 1.3-1.2H17V3h-2.6C11.6 3 11 4.8 11 6.7v1.8H9V12h2v9h3v-9h2.5l.4-3.5z" /> },
+];
+
 const INTRO = "\"Ndao Hisotro Kafé\" est plus qu'une simple session de partage, c'est une invitation à tisser des liens durables au sein d'une communauté créative et passionnée.";
 const ESPOIR = "Nous espérons que cette rencontre sera le point de départ de nombreuses collaborations fructueuses et d'une source inépuisable d'inspiration pour chacun.";
 
@@ -127,6 +143,10 @@ export default function Projet() {
         }
         .photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         @media (prefers-reduced-motion: reduce) { .photo video { display: none; } }
+        .reseaux { display: flex; gap: 12px; margin-top: 24px; }
+        .reseaux a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: #fff; transition: background .25s, color .25s, transform .25s; }
+        .reseaux a:hover, .reseaux a:focus-visible { background: #fff; color: #121212; transform: translateY(-4px); }
+        @media (max-width: 767px) { .reseaux { justify-content: center; } }
       `}</style>
 
       <section className="hero">
@@ -167,6 +187,13 @@ export default function Projet() {
             <span><span>Razafintsalama</span></span>
           </h2>
           <p className="role">Porteur de Projet<br />Artiste photographe</p>
+          <div className="reseaux">
+            {RESEAUX.map((r) => (
+              <a key={r.nom} href={r.lien} target="_blank" rel="noreferrer" aria-label={`${r.nom} de Mialy`}>
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">{r.icone}</svg>
+              </a>
+            ))}
+          </div>
         </div>
       </footer>
     </main>
