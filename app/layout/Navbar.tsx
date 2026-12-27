@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Instrument_Sans } from "next/font/google";
 import gsap from "gsap";
@@ -14,22 +13,21 @@ const sans = Instrument_Sans({ subsets: ["latin"] });
 
 const LIENS = [
   { label: "Home", id: "accueil" },
-  { label: "Objectifs", id: "objectifs" },
-  { label: "Contact", id: "contact" },
+  { label: "Éditions", href: "/timeline" },
+  { label: "Avis", href: "/reviews" },
+  { label: "Projet", href: "/projet" },
 ];
 
 function allerVers(id: string) {
-  const element = document.getElementById(id);
-  let top = element ? element.getBoundingClientRect().top + window.scrollY : 0;
-  if (id === "accueil") top = 0;
-  if (id === "objectifs") top = ScrollTrigger.getById("hero")?.labelToScroll("objectifs") ?? top;
-  if (id === "contact") top = ScrollTrigger.getById("pied")?.end ?? top;
+  ScrollTrigger.refresh();
+
+  let top = 0;
+  if (id === "objectifs")
+    top = ScrollTrigger.getById("hero")?.labelToScroll("objectifs") ?? 0;
+  if (id === "contact") top = ScrollTrigger.maxScroll(window);
 
   window.scrollTo({ top, behavior: "instant" });
-
-  // termine tout de suite les animations liées au scroll
   ScrollTrigger.update();
-  ScrollTrigger.getAll().forEach((st) => st.getTween()?.progress(1));
 }
 
 export default function Navbar() {
@@ -38,15 +36,27 @@ export default function Navbar() {
 
   // quand on arrive d'une autre page avec /#objectifs ou /#contact
   useEffect(() => {
-    if (pathname !== "/" || !window.location.hash) return;
-    const t = setTimeout(() => allerVers(window.location.hash.slice(1)), 300);
-    return () => clearTimeout(t);
-  }, [pathname]);
+  if (pathname !== "/") return;
+
+  // pas de hash : on repart toujours du haut
+  if (!window.location.hash) {
+    ScrollTrigger.clearScrollMemory("manual");
+    window.scrollTo(0, 0);
+    return;
+  }
+
+  // on arrive avec /#objectifs ou /#contact
+  const t = setTimeout(() => allerVers(window.location.hash.slice(1)), 300);
+  return () => clearTimeout(t);
+}, [pathname]);
 
   const cliquer = (e: MouseEvent, id: string) => {
     setOuvert(false);
-    if (pathname !== "/") return;
+    ScrollTrigger.clearScrollMemory("manual");
+    // Home et les autres pages : chargement normal du navigateur
+    if (id === "accueil" || pathname !== "/") return;
     e.preventDefault();
+    window.history.replaceState(null, "", "/");
     allerVers(id);
   };
 
@@ -54,10 +64,18 @@ export default function Navbar() {
     <header
       className={sans.className}
       style={{
-        position: "fixed", top: 0, left: 0, width: "100%", zIndex: 50,
-        padding: "14px 0", boxSizing: "border-box",
-        background: ouvert ? "rgba(18, 18, 18, 0.96)" : "rgba(255, 255, 255, 0.04)",
-        backdropFilter: "blur(2px)", WebkitBackdropFilter: "blur(2px)",
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        zIndex: 50,
+        padding: "14px 0",
+        boxSizing: "border-box",
+        background: ouvert
+          ? "rgba(18, 18, 18, 0.96)"
+          : "rgba(255, 255, 255, 0.04)",
+        backdropFilter: "blur(2px)",
+        WebkitBackdropFilter: "blur(2px)",
         borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
       }}
     >
@@ -79,13 +97,26 @@ export default function Navbar() {
 
       <nav
         style={{
-          display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between",
-          width: "min(1400px, 100% - clamp(40px, 5vw, 80px))", margin: "0 auto",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          width: "min(1400px, 100% - clamp(40px, 5vw, 80px))",
+          margin: "0 auto",
         }}
       >
-        <Link href="/" aria-label="Accueil" onClick={(e) => cliquer(e, "accueil")}>
-          <img id="navbar-logo" src="/logo.png" alt="Accueil" style={{ display: "block", width: 76, height: "auto" }} />
-        </Link>
+        <a
+          href="/"
+          aria-label="Accueil"
+          onClick={(e) => cliquer(e, "accueil")}
+        >
+          <img
+            id="navbar-logo"
+            src="/logo.png"
+            alt="Accueil"
+            style={{ display: "block", width: 76, height: "auto" }}
+          />
+        </a>
 
         <button
           type="button"
@@ -100,11 +131,18 @@ export default function Navbar() {
           <span />
         </button>
 
-        <div id="nav-liens" className={ouvert ? "nav-liens ouvert" : "nav-liens"}>
+        <div
+          id="nav-liens"
+          className={ouvert ? "nav-liens ouvert" : "nav-liens"}
+        >
           {LIENS.map((l) => (
-            <Link key={l.id} href={l.id === "accueil" ? "/" : `/#${l.id}`} onClick={(e) => cliquer(e, l.id)}>
+            <a
+              key={l.label}
+              href={l.href ?? (l.id === "accueil" ? "/" : `/#${l.id}`)}
+              onClick={(e) => (l.id ? cliquer(e, l.id) : setOuvert(false))}
+            >
               {l.label}
-            </Link>
+            </a>
           ))}
         </div>
       </nav>

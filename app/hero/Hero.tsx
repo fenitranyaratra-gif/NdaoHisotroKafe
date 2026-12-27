@@ -5,7 +5,7 @@ import { Instrument_Sans } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import Objectifs from "./Objectifs";
+import Objectifs from "@/app/objectifs/Objectifs";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
