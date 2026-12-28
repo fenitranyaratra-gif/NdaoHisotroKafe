@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Instrument_Sans } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,17 +10,13 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const sans = Instrument_Sans({ subsets: ["latin"] });
 
-// Photos à mettre dans public/projet/ : hero.jpg, 1.jpg à 5.jpg, mialy.jpg
 const photo = (nom: string) => `#2a2a2a url(/projet/${nom}.jpg) center / cover no-repeat`;
 
-// Décalage horizontal, vertical et inclinaison de chaque polaroid
 const POLAROIDS = [["-18%", "-6%", "-9deg"], ["16%", "-2%", "7deg"], ["-10%", "6%", "4deg"], ["12%", "7%", "-6deg"], ["0%", "0%", "2deg"]];
 
-// Remplace TON_CLOUD et TA_VIDEO par les tiens
-const VIDEO = "https://res.cloudinary.com/nsub916s/video/upload/v1798395122/f94bd5a5274d4e1199662b5dac5ec9ad.mov";
+const VIDEO = "https://res.cloudinary.com/nsub916s/video/upload/f_mp4,vc_h264,ac_none,q_auto,w_1280/v1798395122/f94bd5a5274d4e1199662b5dac5ec9ad.mp4";
 const POSTER = "https://res.cloudinary.com/nsub916s/image/upload/v1798395169/hero.jpg";
 
-// Remplace par les vraies adresses de Mialy
 const RESEAUX = [
   { nom: "LinkedIn", lien: "https://www.linkedin.com/in/mialy-razafintsalama/",
     icone: <path fill="currentColor" d="M4 9h4v11H4zM6 3.5a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6zM10.5 9h3.8v1.6c.6-1 1.9-1.9 3.6-1.9 3 0 3.6 2 3.6 4.6V20h-4v-6c0-1.3-.2-2.3-1.6-2.3s-1.7 1-1.7 2.4V20h-3.7z" /> },
@@ -49,12 +45,31 @@ const Mots = ({ texte }: { texte: string }) => (
 
 export default function Projet() {
   const root = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    v.muted = true;
+
+    const montrer = () => v.classList.add("joue");
+    const lancer = () => v.play().catch(() => {});
+
+    v.addEventListener("playing", montrer);
+    if (!v.paused && v.readyState > 2) montrer(); 
+    lancer();
+    window.addEventListener("touchend", lancer);
+
+    return () => {
+      v.removeEventListener("playing", montrer);
+      window.removeEventListener("touchend", lancer);
+    };
+  }, []);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // 1. La photo s'ouvre comme une fenêtre depuis son cadre arrondi
         gsap.from(".titre span span", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12 });
         gsap.from(".sous-titre", { opacity: 0, y: 20, duration: 0.8, delay: 0.5 });
         gsap.utils.toArray<HTMLElement>(".mini").forEach((el, i) => {
@@ -73,18 +88,15 @@ export default function Projet() {
           .to(".photo video", { autoAlpha: 0, duration: 0.35 }, 0.05)
           .to({}, { duration: 0.3 });
 
-        // 2. Les mots s'allument un à un
         gsap.utils.toArray<HTMLElement>(".lecture").forEach((p) => {
           gsap.fromTo(p.querySelectorAll(".mot"), { opacity: 0.12 },
             { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: p, start: "top 80%", end: "bottom 45%", scrub: true } });
         });
 
-        // 3. Les polaroids tombent et s'empilent l'un après l'autre
         gsap.timeline({ scrollTrigger: { trigger: ".galerie", start: "top top", end: "+=250%", pin: true, scrub: 0.8, invalidateOnRefresh: true } })
           .from(".polaroid", { y: () => -window.innerHeight * 1.2, rotate: (i) => (i % 2 ? 45 : -45), scale: 1.2, ease: "power3.out", duration: 1, stagger: 0.8 })
           .to({}, { duration: 0.5 });
 
-        // 4. Le portrait se dévoile, puis la signature
         gsap.timeline({ scrollTrigger: { trigger: ".signature", start: "top 65%" } })
           .from(".portrait", { clipPath: "inset(100% 0 0 0)", duration: 1.4, ease: "expo.inOut" })
           .from(".nom span span", { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.08 }, "-=0.6")
@@ -143,6 +155,7 @@ export default function Projet() {
         }
         .photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         @media (prefers-reduced-motion: reduce) { .photo video { display: none; } }
+        .photo video:not(.joue) { opacity: 0 !important; }
         .reseaux { display: flex; gap: 12px; margin-top: 24px; }
         .reseaux a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: #fff; transition: background .25s, color .25s, transform .25s; }
         .reseaux a:hover, .reseaux a:focus-visible { background: #fff; color: #121212; transform: translateY(-4px); }
@@ -159,7 +172,16 @@ export default function Projet() {
         </div>
         <div className="photo">
           <img src="/projet/hero.jpg" alt="Rencontre Ndao Hisotro Kafé" />
-          <video src={VIDEO} poster={POSTER} autoPlay muted loop playsInline aria-hidden="true" />
+          <video
+            ref={video}
+            src={VIDEO}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+          />
         </div>
       </section>
 

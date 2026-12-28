@@ -19,7 +19,7 @@ const TEXTE =
 
 const PHOTOS = Array.from({ length: 8 }, (_, i) => `/${i + 1}.jpg`);
 const COLONNES = [0, 2, null, 4, 6];
-const PHOTOS_OBJECTIFS = ["/objectifs1.jpg", "/objectifs2.jpg", "/objectifs3.jpg"];
+const PHOTOS_OBJECTIFS = ["/objectifs/objectifs1.webp", "/objectifs/objectifs2.webp", "/objectifs/objectifs3.webp"];
 const tuile = (src: string, key: number) => (
   <div key={key} className="tuile" style={{ backgroundImage: `url(${src})` }} />
 );

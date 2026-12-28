@@ -17,18 +17,18 @@ const POSITION_BAS = { x: 0.03, y: 0.33 };
 const TAILLE_BAS = 0.76;
 const BULLE_HAUT = "/Haut.png";
 const BULLE_BAS = "/Bas.png";
-const PHOTOS = ["/Rafale/photo1.jpg", "/Rafale/photo2.jpg", "/Rafale/photo3.jpg", "/Rafale/photo4.jpg", "/Rafale/photo5.jpg", "/Rafale/photo6.jpg"];
+const PHOTOS = ["/Rafale/photo1.webp", "/Rafale/photo2.webp", "/Rafale/photo3.webp"];
 const LOGO_FINAL = "/logo.png"; // l'image affichée après la rafale
 const LARGEUR_LOGO_FINAL = 300; // en pixels
-const DUREE_PHOTO = 0.34; // secondes par photo
+const DUREE_PHOTO = 0.2; // secondes par photo
 const OPACITE_VOILE = 0.7; // noir par-dessus la dernière photo
-const PAUSE_LOGO = 0.8; // secondes avant le départ vers la navbar
-const DUREE_VOL = 1.1; // secondes pour rejoindre la navbar
+const PAUSE_LOGO = 0.2; // secondes avant le départ vers la navbar
+const DUREE_VOL = 0.7; // secondes pour rejoindre la navbar
 const TAILLE = 130; // taille du logo en pixels
 const COULEUR_FOND = "#121212";
 const COULEUR_TEXTE = "#ffffff";
-const DUREE_ENTREE = 1.2; // secondes
-const ATTENTE_MAX = 6000; // millisecondes
+const DUREE_ENTREE = 0.6; // secondes
+const ATTENTE_MAX = 1500; // millisecondes
 
 const pleinEcran = { position: "absolute", inset: 0, width: "100%", height: "100%" } as const;
 const styleBulle = { ...pleinEcran, objectFit: "contain", opacity: 0 } as const;
@@ -64,8 +64,8 @@ export default function Preloader() {
 
       const introDone = new Promise<void>((resolve) => intro.eventCallback("onComplete", () => resolve()));
 
-      // On attend que les images (photos comprises) soient prêtes
-      const images = Array.from(root.current!.querySelectorAll("img"));
+      // On attend que les images (bulles + logo final) soient prêtes
+      const images = Array.from(root.current!.querySelectorAll<HTMLImageElement>(".bulle-haut, .bulle-bas, .logo-final"));
       const imagesReady = Promise.all(images.map((img) => img.decode().catch(() => {})));
       imagesReady.then(() => {
         if (!cancelled) intro.play();
@@ -110,7 +110,7 @@ export default function Preloader() {
           .to(".logo, .compteur", { opacity: 0, duration: 0.25 });
 
         // Chaque photo recouvre la précédente
-        const photos = gsap.utils.toArray<HTMLImageElement>(".photo", root.current);
+        const photos = gsap.utils.toArray<HTMLImageElement>(".rafale", root.current);
         if (reduced) {
           fin.set(photos[photos.length - 1], { opacity: 1 });
         } else {
@@ -166,7 +166,7 @@ export default function Preloader() {
       {/* Le rideau : fond, photos et voile montent ensemble */}
       <div className="rideau" style={{ ...pleinEcran, background: COULEUR_FOND }}>
         {PHOTOS.map((src) => (
-          <img key={src} className="photo" src={src} alt="" style={stylePhoto} />
+          <img key={src} className="rafale" src={src} alt="" style={stylePhoto} />
         ))}
         <div className="voile" style={{ ...pleinEcran, background: "#000", opacity: 0 }} />
       </div>
