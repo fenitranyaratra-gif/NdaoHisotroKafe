@@ -13,7 +13,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const sans = Instrument_Sans({ subsets: ["latin"] });
 
 const IMAGE_FOND = "/hero.jpg";
-const LIEN_CONTACT = "https://www.instagram.com/ndaohisotrokafe/"; // mets ta vraie adresse
+const LIEN_CONTACT = "https://www.instagram.com/ndaohisotrokafe/"; 
 const TEXTE =
   "“Ndao Hisotro Kafé” est un projet dédié à la création d’un lieu de discussion passionnant, où les créatifs de Madagascar peuvent se rassembler, partager des idées et explorer des questions pertinentes liées à leur vie artistique. L’objectif central de cette initiative est de créer une plateforme collaborative où les voix créatives peuvent s’élever, s’entrelacer et s’enrichir mutuellement.";
 

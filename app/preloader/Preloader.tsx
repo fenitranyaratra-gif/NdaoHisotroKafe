@@ -9,19 +9,16 @@ gsap.registerPlugin(useGSAP);
 
 const sans = Instrument_Sans({ subsets: ["latin"] });
 
-// Réglages : change seulement ces valeurs
-// Position finale de chaque bulle, en fraction de TAILLE
-// x négatif = à gauche, y négatif = vers le haut
 const POSITION_HAUT = { x: 0, y: -0.35 };
 const POSITION_BAS = { x: 0.03, y: 0.33 };
 const TAILLE_BAS = 0.76;
 const BULLE_HAUT = "/Haut.png";
 const BULLE_BAS = "/Bas.png";
 const PHOTOS = ["/Rafale/photo1.webp", "/Rafale/photo2.webp", "/Rafale/photo3.webp"];
-const LOGO_FINAL = "/logo.png"; // l'image affichée après la rafale
+const LOGO_FINAL = "/logo.png"; 
 const LARGEUR_LOGO_FINAL = 300; // en pixels
 const DUREE_PHOTO = 0.2; // secondes par photo
-const OPACITE_VOILE = 0.7; // noir par-dessus la dernière photo
+const OPACITE_VOILE = 0.7; // noir par-dessus 
 const PAUSE_LOGO = 0.2; // secondes avant le départ vers la navbar
 const DUREE_VOL = 0.7; // secondes pour rejoindre la navbar
 const TAILLE = 130; // taille du logo en pixels

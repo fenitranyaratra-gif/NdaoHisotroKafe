@@ -14,7 +14,8 @@ const photo = (nom: string) => `#2a2a2a url(/projet/${nom}.jpg) center / cover n
 
 const POLAROIDS = [["-18%", "-6%", "-9deg"], ["16%", "-2%", "7deg"], ["-10%", "6%", "4deg"], ["12%", "7%", "-6deg"], ["0%", "0%", "2deg"]];
 
-const VIDEO = "https://res.cloudinary.com/nsub916s/video/upload/f_mp4,vc_h264,ac_none,q_auto,w_1280/v1798395122/f94bd5a5274d4e1199662b5dac5ec9ad.mp4";
+// vc_h264 + .mp4 : Cloudinary convertit le .mov dans un format lu par tous les navigateurs
+const VIDEO = "https://res.cloudinary.com/nsub916s/video/upload/vc_h264,q_auto/v1798444223/7f16623c-152b-47ac-a27d-7c2d6ac470f7.mp4";
 const POSTER = "https://res.cloudinary.com/nsub916s/image/upload/v1798395169/hero.jpg";
 
 const RESEAUX = [
@@ -51,19 +52,11 @@ export default function Projet() {
     const v = video.current;
     if (!v) return;
     v.muted = true;
-
-    const montrer = () => v.classList.add("joue");
-    const lancer = () => v.play().catch(() => {});
-
-    v.addEventListener("playing", montrer);
-    if (!v.paused && v.readyState > 2) montrer(); 
+    const lancer = () => { v.play().catch(() => {}); };
     lancer();
+    // si le téléphone bloque la lecture automatique, on relance au premier toucher
     window.addEventListener("touchend", lancer);
-
-    return () => {
-      v.removeEventListener("playing", montrer);
-      window.removeEventListener("touchend", lancer);
-    };
+    return () => window.removeEventListener("touchend", lancer);
   }, []);
 
   useGSAP(
@@ -72,21 +65,25 @@ export default function Projet() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(".titre span span", { yPercent: 110, duration: 1.2, ease: "expo.out", stagger: 0.12 });
         gsap.from(".sous-titre", { opacity: 0, y: 20, duration: 0.8, delay: 0.5 });
-        gsap.utils.toArray<HTMLElement>(".mini").forEach((el, i) => {
-          gsap.to(el, { y: i % 2 ? 18 : -18, rotate: i % 2 ? -10 : 10, duration: 2 + i * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        });
+        gsap.from(".cadre video", { scale: 1.4, opacity: 0, duration: 1.4, delay: 0.3, ease: "expo.out" });
 
-        const entete = root.current!.querySelector<HTMLElement>(".entete")!;
-        const haut = () => entete.offsetTop + entete.offsetHeight + 32;
-        const cote = () => Math.max(16, window.innerWidth * 0.12);
+        const hero = root.current!.querySelector<HTMLElement>(".hero")!;
+        const cadre = root.current!.querySelector<HTMLElement>(".cadre")!;
 
-        gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=100%", pin: true, scrub: 0.8, invalidateOnRefresh: true } })
-          .fromTo(".photo",
-            { clipPath: () => `inset(${haut()}px ${cote()}px 32px ${cote()}px round 24px)` },
-            { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 1, ease: "power2.inOut" }, 0)
-          .fromTo(".photo img", { scale: 1.2 }, { scale: 1, duration: 1 }, 0)
-          .to(".photo video", { autoAlpha: 0, duration: 0.35 }, 0.05)
-          .to({}, { duration: 0.3 });
+        gsap.timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "+=220%", pin: true, scrub: 0.8, invalidateOnRefresh: true } })
+          // le titre s'écarte et le carré grandit au centre
+          .to(".titre > span:first-child", { x: () => -window.innerWidth, ease: "power2.in" }, 0)
+          .to(".titre > span:last-child", { x: () => window.innerWidth, ease: "power2.in" }, 0)
+          .to(".sous-titre", { autoAlpha: 0, duration: 0.2 }, 0)
+          .fromTo(cadre, { y: 0, scale: 1, rotate: -4 }, {
+            y: () => hero.offsetHeight / 2 - (cadre.offsetTop + cadre.offsetHeight / 2),
+            scale: () => Math.min(window.innerWidth * 0.94, window.innerHeight * 0.8) / cadre.offsetWidth,
+            rotate: 0, duration: 0.8, ease: "power2.inOut",
+          }, 0)
+          // la vidéo s'assombrit et le texte s'écrit par-dessus
+          .to(".voile", { opacity: 0.68, duration: 0.3 }, 0.7)
+          .fromTo(".recit .mot", { opacity: 0, y: 30, rotate: 6 }, { opacity: 1, y: 0, rotate: 0, stagger: 0.04, duration: 0.25 }, 0.85)
+          .to({}, { duration: 0.4 });
 
         gsap.utils.toArray<HTMLElement>(".lecture").forEach((p) => {
           gsap.fromTo(p.querySelectorAll(".mot"), { opacity: 0.12 },
@@ -101,6 +98,7 @@ export default function Projet() {
           .from(".portrait", { clipPath: "inset(100% 0 0 0)", duration: 1.4, ease: "expo.inOut" })
           .from(".nom span span", { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.08 }, "-=0.6")
           .from(".role", { opacity: 0, duration: 0.6 }, "-=0.4");
+        gsap.fromTo(".motif", { yPercent: 6 }, { yPercent: -6, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 1 } });
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
       });
@@ -110,23 +108,26 @@ export default function Projet() {
 
   return (
     <main ref={root} className={sans.className} style={{ background: "#121212", color: "#fff", overflowX: "clip" }}>
+      <div className="motif" aria-hidden="true">
+        {Array.from({ length: 15 }, (_, i) => <img key={i} src="/bulle.png" alt="" />)}
+      </div>
       <style>{`
-        .hero { position: relative; height: 100lvh; overflow: hidden; display: flex; flex-direction: column; padding: 96px 16px calc(100lvh - 100svh + 24px); box-sizing: border-box; }
-        .titre { margin: 0; text-align: center; font-size: clamp(2.6rem, 8vw, 7rem); line-height: .95; letter-spacing: -0.05em; }
-        .sous-titre { margin: 20px 0 0; text-align: center; color: #9c9c9c; font-size: clamp(1.1rem, 2.2vw, 1.6rem); }
-        .scene { flex: 1; min-height: 0; position: relative; display: grid; place-items: center; }
-        .orbite { position: relative; width: min(78vw, 46svh, 440px); aspect-ratio: 1; }
-        .centre { position: absolute; inset: 22%; width: 56%; height: 56%; object-fit: contain; }
-        .mini { position: absolute; width: clamp(36px, 8vw, 90px); height: auto; opacity: .35; }
-        .m1 { left: 4%; top: 8%; } .m2 { right: 6%; top: 18%; width: clamp(24px, 5vw, 56px); }
-        .m3 { left: 10%; bottom: 6%; width: clamp(20px, 4vw, 44px); } .m4 { right: 3%; bottom: 14%; }
-        .photo { position: absolute; inset: 0; z-index: 1; background: #121212; visibility: hidden; }
-        .photo img { width: 100%; height: 100%; object-fit: cover; }
-        @media (prefers-reduced-motion: reduce) {
-          .hero { height: auto; }
-          .photo { position: static; visibility: visible; }
-          .photo img { height: auto; }
-        }
+        main { position: relative; z-index: 0; }
+        main > :not(.motif):not(style) { position: relative; z-index: 1; }
+        .motif { position: fixed; inset: -10% 0; z-index: 0; pointer-events: none; display: grid; grid-template-columns: repeat(5, 1fr); place-items: center; overflow: hidden; }
+        .motif img { width: clamp(40px, 6vw, 90px); height: auto; opacity: .07; transform: rotate(-12deg); }
+        .motif img:nth-child(even) { transform: translate(40%, 45%) rotate(14deg) scale(.65); }
+        .motif img:nth-child(3n) { transform: translate(-35%, -20%) rotate(6deg) scale(1.3); }
+        @media (max-width: 767px) { .motif { grid-template-columns: repeat(3, 1fr); } .motif img:nth-child(n+10) { display: none; } }
+        .hero { position: relative; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding: 90px 16px 24px; box-sizing: border-box; }
+        .entete { width: 100%; }
+        .titre { margin: 0; text-align: center; font-size: clamp(2.6rem, 8vw, 6rem); line-height: .95; letter-spacing: -0.05em; }
+        .sous-titre { margin: 16px 0 0; text-align: center; color: #9c9c9c; font-size: clamp(1.1rem, 2.2vw, 1.5rem); }
+        .cadre { position: relative; flex-shrink: 0; width: min(80vw, 42svh); aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: #2a2a2a; }
+        .cadre video { width: 100%; height: 100%; object-fit: cover; }
+        .voile { position: absolute; inset: 0; background: #000; opacity: 0; }
+        .recit { position: absolute; inset: 0; margin: auto; height: fit-content; width: min(82vw, 66svh); text-align: center; font-size: clamp(1.5rem, min(5vw, 4.4svh), 3rem); line-height: 1.2; letter-spacing: -0.025em; }
+        .recit .mot { display: inline-block; }
         .titre > span, .nom > span { display: block; overflow: hidden; padding-bottom: .08em; }
         .titre > span > span, .nom > span > span { display: block; }
         .bloc { width: min(1100px, 100% - 40px); margin: 0 auto; padding: 22vh 0; }
@@ -135,31 +136,24 @@ export default function Projet() {
         .pose { grid-area: 1 / 1; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
         .polaroid { width: min(68vw, 52svh, 420px); padding: 12px 12px 56px; background: #f5f5f2; border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
         .polaroid div { aspect-ratio: 1; }
-        @media (prefers-reduced-motion: reduce) {
-          .galerie { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 40px 16px; }
-        }
         .signature { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
         .portrait { aspect-ratio: 4 / 5; border-radius: 300px 300px 16px 16px; }
         .nom { margin: 0; font-size: clamp(2.4rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -0.04em; }
         .role { margin: 20px 0 0; color: #9c9c9c; font-size: 1.15rem; line-height: 1.6; }
-        @media (max-width: 767px) {
-          .hero { padding-top: calc(96px + 12svh); }
-          .scene { align-items: start; }
-          .orbite { margin-top: -10vw; }
-          .bloc { padding: 12vh 0; }
-          .signature { grid-template-columns: 1fr; text-align: center; }
-          .portrait { width: min(100%, 340px); margin: 0 auto; }
-        }
-        @media (prefers-reduced-motion: no-preference) {
-          .photo { visibility: visible; clip-path: inset(52% 12% 32px 12% round 24px); }
-        }
-        .photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        @media (prefers-reduced-motion: reduce) { .photo video { display: none; } }
-        .photo video:not(.joue) { opacity: 0 !important; }
         .reseaux { display: flex; gap: 12px; margin-top: 24px; }
         .reseaux a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; color: #fff; transition: background .25s, color .25s, transform .25s; }
         .reseaux a:hover, .reseaux a:focus-visible { background: #fff; color: #121212; transform: translateY(-4px); }
-        @media (max-width: 767px) { .reseaux { justify-content: center; } }
+        @media (max-width: 767px) {
+          .bloc { padding: 12vh 0; }
+          .signature { grid-template-columns: 1fr; text-align: center; }
+          .portrait { width: min(100%, 340px); margin: 0 auto; }
+          .reseaux { justify-content: center; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero { height: auto; }
+          .recit { position: static; }
+          .galerie { height: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 40px 16px; }
+        }
       `}</style>
 
       <section className="hero">
@@ -170,23 +164,11 @@ export default function Projet() {
           </h1>
           <p className="sous-titre">Alors, le projet ?</p>
         </div>
-        <div className="photo">
-          <img src="/projet/hero.jpg" alt="Rencontre Ndao Hisotro Kafé" />
-          <video
-            ref={video}
-            src={VIDEO}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            aria-hidden="true"
-          />
+        <div className="cadre">
+          <video ref={video} src={VIDEO} poster={POSTER} autoPlay muted loop playsInline preload="auto" aria-hidden="true" />
+          <div className="voile" />
         </div>
-      </section>
-
-      <section className="bloc">
-        <p className="lecture"><Mots texte={INTRO} /></p>
+        <p className="recit"><Mots texte={INTRO} /></p>
       </section>
 
       <div className="galerie" aria-hidden="true">
